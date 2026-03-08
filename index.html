@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bestrong - Hiệu ứng yêu thương 5D</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      overflow: hidden;
+      font-family: 'Great Vibes', cursive;
+      perspective: 1200px;
+      touch-action: none;
+    }
+
+    /* Nền sao lấp lánh */
+    .stars {
+      position: fixed;
+      width: 100vw;
+      height: 100vh;
+      background: transparent;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.2;
+      animation: twinkle 3s infinite ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.1; }
+      50% { opacity: 0.6; }
+    }
+
+    .scene {
+      width: 100vw;
+      height: 100vh;
+      transform-style: preserve-3d;
+      position: relative;
+      z-index: 1;
+    }
+
+    .text {
+      position: absolute;
+      font-size: 24px;
+      white-space: nowrap;
+      text-align: center;
+      color: white;
+      text-shadow: 0 0 8px #fff, 0 0 16px #ff99ff;
+      animation: fallText 10s linear forwards, colorChange 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes fallText {
+      0% {
+        top: -50px;
+        opacity: 1;
+        transform: translateZ(300px);
+      }
+      100% {
+        top: 100vh;
+        opacity: 0;
+        transform: translateZ(-300px);
+      }
+    }
+
+    @keyframes colorChange {
+      0% { color: white; }
+      100% { color: #ff99ff; }
+    }
+
+    .heart {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: red;
+      transform: rotate(45deg);
+      animation: fallHeart 8s linear forwards, spin 3s linear infinite;
+    }
+
+    .heart:before,
+    .heart:after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: red;
+      border-radius: 50%;
+    }
+
+    .heart:before { top: -10px; left: 0; }
+    .heart:after { left: -10px; top: 0; }
+
+    @keyframes fallHeart {
+      0% { top: -30px; opacity: 1; transform: translateZ(0) rotate(45deg); }
+      100% { top: 100vh; opacity: 0; transform: translateZ(-300px) rotate(45deg); }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg) scale(1); }
+      to { transform: rotate(360deg) scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Lớp ngôi sao lấp lánh -->
+  <div class="stars" id="stars"></div>
+
+  <!-- Hiệu ứng chữ và tim -->
+  <div class="scene" id="scene"></div>
+
+  <script>
+    const messages = [
+      "Chúc em Valentine vui vẻ",
+      "Luôn là người còn gái xinh đẹp nhất",
+      "Hãy luôn bên nhau em nhé",
+      "Anh Yêu Em♡",
+      "Tu me manques vraiment beaucoup ♡"
+    ];
+
+    const scene = document.getElementById('scene');
+
+    function createText() {
+      const el = document.createElement('div');
+      el.className = 'text';
+      el.innerText = messages[Math.floor(Math.random() * messages.length)];
+      el.style.left = Math.random() * window.innerWidth + 'px';
+      el.style.animationDuration = (8 + Math.random() * 5) + 's';
+      el.style.transform = `translateZ(${Math.random() * 600 - 300}px)`; // chiều sâu ngẫu nhiên
+      scene.appendChild(el);
+      setTimeout(() => el.remove(), 12000);
+    }
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.top = "-30px";
+      heart.style.animationDuration = (6 + Math.random() * 3) + "s";
+      scene.appendChild(heart);
+      setTimeout(() => heart.remove(), 10000);
+    }
+
+    // Tạo hiệu ứng sao
+    function createStars() {
+      const starsContainer = document.getElementById("stars");
+      for (let i = 0; i < 150; i++) {
+        const star = document.createElement("div");
+        const size = Math.random() * 2 + 1;
+        star.className = "star";
+        star.style.width = size + "px";
+        star.style.height = size + "px";
+        star.style.top = Math.random() * 100 + "%";
+        star.style.left = Math.random() * 100 + "%";
+        star.style.animationDuration = (2 + Math.random() * 4) + "s";
+        starsContainer.appendChild(star);
+      }
+    }
+
+    setInterval(createText, 500);
+    setInterval(createHeart, 400);
+
+    createStars(); // tạo sao khi load
+
+    // Xoay 3D theo chuột
+    let rotateX = 0, rotateY = 0;
+
+    function updateRotation(x, y) {
+      rotateY = Math.max(-30, Math.min(30, x));
+      rotateX = Math.max(-30, Math.min(30, y));
+      scene.style.transform = `rotateY(${rotateY}deg) rotateX(${rotateX}deg)`;
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 60;
+      const y = (e.clientY / window.innerHeight - 0.5) * 60;
+      updateRotation(x, -y);
+    });
+
+    let lastTouchX = null, lastTouchY = null;
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) {
+        const touch = e.touches[0];
+        if (lastTouchX !== null && lastTouchY !== null) {
+          const deltaX = touch.clientX - lastTouchX;
+          const deltaY = touch.clientY - lastTouchY;
+          updateRotation(rotateY + deltaX * 0.2, rotateX - deltaY * 0.2);
+        }
+        lastTouchX = touch.clientX;
+        lastTouchY = touch.clientY;
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchend', () => {
+      lastTouchX = null;
+      lastTouchY = null;
+    });
+  </script>
+</body>
+</html>
